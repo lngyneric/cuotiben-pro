@@ -4,7 +4,12 @@ import { ArrowRight, Check } from 'lucide-react';
 import { tDynamic } from '@/core/i18n/dynamic';
 import { Link } from '@/core/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { newcomerHtmlUrl } from '@/lib/landing-links';
+import {
+  ALL_VIDEO_COURSES_URL,
+  LEADERSHIP_VIDEO_BIDS,
+  leadershipVideoUrl,
+  newcomerHtmlUrl,
+} from '@/lib/landing-links';
 import { m } from '@/paraglide/messages.js';
 
 // Four growth stages. Copy, badges and audiences follow the approved
@@ -171,17 +176,37 @@ function LeadershipContent() {
       </div>
       <ul className="divide-border mt-5 divide-y">
         {Array.from({ length: VIDEO_COUNT }, (_, i) => (
-          <li
-            key={i}
-            className="flex items-center justify-between gap-4 py-3 text-sm"
-          >
-            <span>{tDynamic(`landing.tracks.leadership.video.${i}`)}</span>
-            <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              {m['landing.tracks.badge_live']()}
-            </span>
+          <li key={i}>
+            <a
+              href={leadershipVideoUrl(LEADERSHIP_VIDEO_BIDS[i])}
+              target="_blank"
+              rel="noreferrer"
+              className="group hover:text-foreground flex items-center justify-between gap-4 py-3 text-sm transition-colors"
+            >
+              <span className="text-muted-foreground group-hover:text-foreground">
+                {tDynamic(`landing.tracks.leadership.video.${i}`)}
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  {m['landing.tracks.badge_live']()}
+                </span>
+                <ArrowRight className="text-muted-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </a>
           </li>
         ))}
       </ul>
+      <div className="mt-5">
+        <a
+          href={ALL_VIDEO_COURSES_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="text-primary inline-flex items-center gap-1.5 text-sm font-medium"
+        >
+          {m['landing.tracks.leadership.view_all']()}
+          <ArrowRight className="size-4" />
+        </a>
+      </div>
     </div>
   );
 }
