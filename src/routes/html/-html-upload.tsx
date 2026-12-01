@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Calendar,
@@ -61,9 +61,32 @@ export function HtmlList({
   const items = data?.items || [];
 
   const categories = useMemo(() => {
-    const cats = new Set(items.map((i) => i.category || '未分类'));
+    // 分类字典里的标题也列出来：某个分类下暂无文档时，深链
+    // /html?category=xxx 仍能选中该分类、显示空态，而不是被重置。
+    const cats = new Set([
+      ...dictCategories,
+      ...items.map((i) => i.category || '未分类'),
+    ]);
     return ['全部', ...Array.from(cats)];
-  }, [items]);
+  }, [dictCategories, items]);
+
+  // 深链：/html?category=新人入学 预选分类；参数须是已知分类才生效，
+  // 且只应用一次，不覆盖用户之后的手动切换。
+  const appliedCategoryParamRef = useRef(false);
+  useEffect(() => {
+    if (appliedCategoryParamRef.current) return;
+    const param = new URLSearchParams(window.location.search).get('category');
+    if (!param) return;
+    const known = new Set([
+      '全部',
+      ...dictCategories,
+      ...items.map((i) => i.category || '未分类'),
+    ]);
+    if (known.has(param)) {
+      appliedCategoryParamRef.current = true;
+      setActiveCategory(param);
+    }
+  }, [dictCategories, items]);
 
   const filtered = useMemo(() => {
     if (activeCategory === '全部') return items;

@@ -5,6 +5,7 @@ import { tDynamic } from '@/core/i18n/dynamic';
 import { Link } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { cn } from '@/lib/utils';
+import { newcomerHtmlUrl } from '@/lib/landing-links';
 import { m } from '@/paraglide/messages.js';
 import { buttonVariants } from '@/components/ui/button';
 
@@ -18,10 +19,14 @@ const HERO_IMAGE_FALLBACK =
   'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=2000&q=80';
 
 const HIGHLIGHTS = [
-  { key: 'newcomer', emoji: '🎓', href: '/blog' },
-  { key: 'notebook', emoji: '📝', href: '/cuotiben' },
-  { key: 'assistant', emoji: '🤖', href: '/ai-assistant' },
+  // 新人第一周指向已上传的 HTML 共享文档（新人入学分类），不是博客列表。
+  { key: 'newcomer', emoji: '🎓', href: newcomerHtmlUrl(), external: true },
+  { key: 'notebook', emoji: '📝', href: '/cuotiben', external: false },
+  { key: 'assistant', emoji: '🤖', href: '/ai-assistant', external: false },
 ] as const;
+
+const HIGHLIGHT_CARD_CLASS =
+  'group border-border bg-card hover:border-foreground/20 block rounded-2xl border p-6 transition-all hover:shadow-sm';
 
 export function Hero() {
   const [heroSrc, setHeroSrc] = useState(HERO_IMAGE_PRIMARY);
@@ -74,27 +79,44 @@ export function Hero() {
 
       <section className="px-4 py-12 sm:py-16">
         <div className="mx-auto grid max-w-6xl gap-5 sm:grid-cols-3">
-          {HIGHLIGHTS.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              className="group border-border bg-card hover:border-foreground/20 block rounded-2xl border p-6 transition-all hover:shadow-sm"
-            >
-              <span className="text-3xl" aria-hidden="true">
-                {item.emoji}
-              </span>
-              <h3 className="mt-4 font-medium">
-                {tDynamic(`landing.highlights.${item.key}.title`)}
-              </h3>
-              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                {tDynamic(`landing.highlights.${item.key}.description`)}
-              </p>
-              <span className="text-primary mt-4 inline-flex items-center gap-1.5 text-sm font-medium">
-                {tDynamic(`landing.highlights.${item.key}.link`)}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </Link>
-          ))}
+          {HIGHLIGHTS.map((item) => {
+            const body = (
+              <>
+                <span className="text-3xl" aria-hidden="true">
+                  {item.emoji}
+                </span>
+                <h3 className="mt-4 font-medium">
+                  {tDynamic(`landing.highlights.${item.key}.title`)}
+                </h3>
+                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                  {tDynamic(`landing.highlights.${item.key}.description`)}
+                </p>
+                <span className="text-primary mt-4 inline-flex items-center gap-1.5 text-sm font-medium">
+                  {tDynamic(`landing.highlights.${item.key}.link`)}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </>
+            );
+            // 文件直链（/api/blog/html/...）不在路由表里，走原生 <a>；
+            // 站内页面继续走 locale-aware 的 Link。
+            return item.external ? (
+              <a
+                key={item.key}
+                href={item.href}
+                className={HIGHLIGHT_CARD_CLASS}
+              >
+                {body}
+              </a>
+            ) : (
+              <Link
+                key={item.key}
+                href={item.href}
+                className={HIGHLIGHT_CARD_CLASS}
+              >
+                {body}
+              </Link>
+            );
+          })}
         </div>
       </section>
     </>

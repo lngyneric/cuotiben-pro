@@ -19,15 +19,18 @@ type LinkProps = Omit<ComponentProps<'a'>, 'href'> & {
   href: string;
   locale?: string; // kept for API compat; locale switching goes via switchLocale() (core/i18n/urls.ts) — paraglide's setLocale() doesn't know the /wiki base path
   prefetch?: boolean | string;
+  // TanStack search params, e.g. { category: '学分制带教' } for /html.
+  // Passed straight to the router Link; ignored for raw <a> hrefs.
+  search?: Record<string, string | undefined>;
   children?: ReactNode;
 };
 
-export function Link({ href, locale, prefetch, ...rest }: LinkProps) {
+export function Link({ href, locale, prefetch, search, ...rest }: LinkProps) {
   if (/^(https?:|mailto:|tel:|#)/.test(href)) {
     return <a href={href} {...rest} />;
   }
   const Comp = RouterLink as any;
-  return <Comp to={href} {...rest} />;
+  return <Comp to={href} search={search} {...rest} />;
 }
 
 export function usePathname(): string {
