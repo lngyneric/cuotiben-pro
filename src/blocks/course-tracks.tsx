@@ -4,18 +4,21 @@ import { ArrowRight, Check } from 'lucide-react';
 import { tDynamic } from '@/core/i18n/dynamic';
 import { Link } from '@/core/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { newcomerHtmlUrl } from '@/lib/landing-links';
 import { m } from '@/paraglide/messages.js';
 
 // Four growth stages. Copy, badges and audiences follow the approved
 // reference exactly; tab content is real content only (see below).
+// badge: 'live' = 内容已上线；'coming_soon' = 待上线。
 const TRACKS = [
-  { id: 'newcomer', emoji: '🎓' },
-  { id: 'mentorship', emoji: '📚' },
-  { id: 'crash', emoji: '🔥' },
-  { id: 'leadership', emoji: '⭐' },
+  { id: 'newcomer', emoji: '🎓', badge: 'live' },
+  { id: 'mentorship', emoji: '📚', badge: 'live' },
+  { id: 'crash', emoji: '🔥', badge: 'coming_soon' },
+  { id: 'leadership', emoji: '⭐', badge: 'live' },
 ] as const;
 
 type TrackId = (typeof TRACKS)[number]['id'];
+type TrackBadge = (typeof TRACKS)[number]['badge'];
 
 const DOC_COUNT = 9;
 const VIDEO_COUNT = 9;
@@ -23,11 +26,13 @@ const VIDEO_COUNT = 9;
 function TrackCard({
   id,
   emoji,
+  badge,
   active,
   onSelect,
 }: {
   id: TrackId;
   emoji: string;
+  badge: TrackBadge;
   active: boolean;
   onSelect: () => void;
 }) {
@@ -51,9 +56,15 @@ function TrackCard({
         {tDynamic(`landing.tracks.${id}.description`)}
       </p>
       <span className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">
-          {m['landing.tracks.badge_coming_soon']()}
-        </span>
+        {badge === 'live' ? (
+          <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            {m['landing.tracks.badge_live']()}
+          </span>
+        ) : (
+          <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">
+            {m['landing.tracks.badge_coming_soon']()}
+          </span>
+        )}
         <span className="text-muted-foreground text-sm">
           {tDynamic(`landing.tracks.${id}.audience`)}
         </span>
@@ -71,29 +82,30 @@ function NewcomerContent() {
       <ul className="divide-border mt-5 divide-y">
         {Array.from({ length: DOC_COUNT }, (_, i) => {
           const num = String(i).padStart(2, '0');
+          // 9 篇对应 HTML 文档里的 p00–p08 小节，直链到对应锚点。
           return (
             <li key={num}>
-              <Link
-                href="/blog"
+              <a
+                href={newcomerHtmlUrl(`p${num}`)}
                 className="group hover:text-foreground flex items-center justify-between gap-4 py-3 text-sm transition-colors"
               >
                 <span className="text-muted-foreground group-hover:text-foreground">
                   {tDynamic(`landing.tracks.newcomer.doc.${num}`)}
                 </span>
                 <ArrowRight className="text-muted-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+              </a>
             </li>
           );
         })}
       </ul>
       <div className="mt-5">
-        <Link
-          href="/blog"
+        <a
+          href={newcomerHtmlUrl()}
           className="text-primary inline-flex items-center gap-1.5 text-sm font-medium"
         >
           {m['landing.tracks.newcomer.view_all']()}
           <ArrowRight className="size-4" />
-        </Link>
+        </a>
       </div>
     </div>
   );
@@ -121,7 +133,8 @@ function MentorshipContent() {
       </p>
       <div className="mt-5">
         <Link
-          href="/blog"
+          href="/html"
+          search={{ category: '学分制带教' }}
           className="text-primary inline-flex items-center gap-1.5 text-sm font-medium"
         >
           {m['landing.tracks.mentorship.view_all']()}
@@ -135,12 +148,25 @@ function MentorshipContent() {
 function CrashContent() {
   return (
     <div>
+      <p className="text-sm leading-relaxed">
+        {tDynamic('landing.tracks.crash.description')}
+      </p>
+      <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
+        {m['landing.tracks.crash.note']()}
+      </p>
+    </div>
+  );
+}
+
+function LeadershipContent() {
+  return (
+    <div>
       <div className="flex flex-wrap items-baseline gap-3">
         <h3 className="text-lg font-medium">
-          {m['landing.tracks.crash.list_title']()}
+          {m['landing.tracks.leadership.list_title']()}
         </h3>
         <span className="text-muted-foreground text-sm">
-          {m['landing.tracks.crash.list_note']()}
+          {m['landing.tracks.leadership.list_note']()}
         </span>
       </div>
       <ul className="divide-border mt-5 divide-y">
@@ -149,26 +175,13 @@ function CrashContent() {
             key={i}
             className="flex items-center justify-between gap-4 py-3 text-sm"
           >
-            <span>{tDynamic(`landing.tracks.crash.video.${i}`)}</span>
+            <span>{tDynamic(`landing.tracks.leadership.video.${i}`)}</span>
             <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
               {m['landing.tracks.badge_live']()}
             </span>
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function LeadershipContent() {
-  return (
-    <div>
-      <p className="text-sm leading-relaxed">
-        {tDynamic('landing.tracks.leadership.description')}
-      </p>
-      <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
-        {m['landing.tracks.leadership.note']()}
-      </p>
     </div>
   );
 }
@@ -194,6 +207,7 @@ export function CourseTracks() {
               key={track.id}
               id={track.id}
               emoji={track.emoji}
+              badge={track.badge}
               active={active === track.id}
               onSelect={() => setActive(track.id)}
             />
