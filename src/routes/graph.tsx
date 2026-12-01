@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { MessageCircle } from 'lucide-react';
 
 import { useSession } from '@/core/auth/client';
 import { Link } from '@/core/i18n/navigation';
@@ -22,6 +23,7 @@ import {
   type VisualItem,
   type VisualLink,
 } from './graph/-visual-graph';
+import { GraphChatPanel, type GraphChatNode } from './graph/-graph-chat';
 
 interface GraphNodeData {
   title?: string;
@@ -234,6 +236,13 @@ function GraphPage() {
     }
   });
   const sectionRef = useRef<HTMLElement>(null);
+  // 图谱内嵌对话浮窗（参照 IVD 知识树页的弹出式 LLM 对话）。
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatNode, setChatNode] = useState<GraphChatNode | null>(null);
+  const openChatForNode = (node: GraphNode) => {
+    setChatNode({ id: node.id, label: node.label });
+    setChatOpen(true);
+  };
 
   // 实时叠加：课程发布状态＋动态课程关联＋文档清单；失败时用构建时状态降级展示。
   const overlayQ = useQuery({
@@ -710,6 +719,7 @@ function GraphPage() {
                     liveDocKeys={liveDocKeys}
                     onBack={() => setNodeId(null)}
                     onSelectNode={(id) => setNodeId(id)}
+                    onAskInGraph={openChatForNode}
                   />
                 </section>
               )}
@@ -814,6 +824,7 @@ function GraphPage() {
                     liveDocKeys={liveDocKeys}
                     onBack={() => setNodeId(null)}
                     onSelectNode={(id) => setNodeId(id)}
+                    onAskInGraph={openChatForNode}
                   />
                 )}
               </section>
@@ -839,6 +850,27 @@ function GraphPage() {
           )}
         </div>
       </main>
+      <GraphChatPanel
+        open={chatOpen}
+        node={chatNode}
+        onClose={() => setChatOpen(false)}
+      />
+      {!chatOpen && (
+        <button
+          type="button"
+          onClick={() => {
+            setChatNode(null);
+            setChatOpen(true);
+          }}
+          className={cn(
+            buttonVariants(),
+            'fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full px-5 py-3 shadow-lg'
+          )}
+        >
+          <MessageCircle className="size-4" />
+          {m['graph.chat.ask_button']()}
+        </button>
+      )}
       <Footer />
     </div>
   );
@@ -883,6 +915,7 @@ function NodeDetail({
   liveDocKeys,
   onBack,
   onSelectNode,
+  onAskInGraph,
 }: {
   node: GraphNode;
   courses: GraphNode[];
@@ -892,6 +925,7 @@ function NodeDetail({
   liveDocKeys: Set<string>;
   onBack: () => void;
   onSelectNode: (id: string) => void;
+  onAskInGraph: (node: GraphNode) => void;
 }) {
   const d = node.data;
   const askHref = `/ai-assistant?q=${encodeURIComponent(
@@ -1015,10 +1049,20 @@ function NodeDetail({
           </div>
         </section>
       )}
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onAskInGraph(node)}
+          className={cn(buttonVariants(), 'rounded-full px-6')}
+        >
+          {m['graph.chat.ask_in_graph']()}
+        </button>
         <Link
           href={askHref}
-          className={cn(buttonVariants(), 'rounded-full px-6')}
+          className={cn(
+            buttonVariants({ variant: 'outline' }),
+            'rounded-full px-6'
+          )}
         >
           {m['graph.ask_assistant']()}
         </Link>

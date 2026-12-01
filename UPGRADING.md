@@ -46,6 +46,12 @@ exports, permission codes, and behavior that changes for end users.
 
 ---
 
+## 2026-12-01: 图谱页内嵌 AI 对话浮窗（参照 IVD 知识树页的弹出式 LLM 对话）
+
+- 内容：① 知识图谱页（`/graph`）新增右下角浮窗对话（`src/routes/graph/-graph-chat.tsx`）：节点详情里的「在图谱里问」按钮打开浮窗并自动按该节点问一遍（与原「向助手提问」跳 AI 助手页带的问题同一句，`graph.ask_template`）；右下角「问 AI」悬浮按钮可不带节点直接开聊；浮窗内可多轮追问（最近 20 条进 history）。② 形态照 IVD 知识树页（`https://eu.sysmex.com.cn/ivd-knowledge-tree.html` 的 `#chat-panel`）：右下角浮出、头栏显示当前节点名、Enter 发送、Shift+Enter 换行、输入框自适应高度（最高 100px）、回答下列出关联课程与文档链接。③ 后端走 wiki AI 学习助手同一接口（`POST /api/ai-assistant/chat`），不新增接口、不新增权限码；图谱页本身已要求登录，浮窗不另做登录分支。
+- 对已有项目：无 schema 改动、无新权限码；**行为变更**：节点详情底部由单个「向助手提问」链接改为「在图谱里问」（主按钮）＋「向助手提问」（描边按钮，仍跳 AI 助手页）两个入口；图谱页右下角多一个「问 AI」悬浮按钮。**与 IVD 页的差异**：IVD 页经 Magpie `/api/chat/completions` 做 SSE 逐字流式；wiki 接口目前只整段返回，浮窗先显示「思考中…」再出整段回答，不逐字流式——流式是 AI 助手页 11 项改进清单里的待选项，改接口后再接。
+- 注意：① `npx tsc --noEmit` 全仓 52 个既有错误（与基线 edf9793 相同，零新增）；② 正式验证须登录后在图谱页点节点开浮窗实测（构建＋单测不替代它）。
+
 ## 2026-12-01: 落地页 hero 与课程轨道链接修正（PR #70）＋领导力视频课外链
 
 - 内容：① 首页 hero「新人第一周」卡片与课程页「新人入学」9 篇文档不再指向 `/blog`，改为直链已上传的 HTML 共享文档（新人入学分类，`入社培训 · 新人第一周（HTML 版）`），各篇带 `#p00–#p08` 锚点；「查看全部」同样指向该文档。文档 key 硬编码在 `src/lib/landing-links.ts`（`NEWCOMER_HTML_KEY`），文档重新上传后 key 会变、须同步更新。② 学分制带教「查看全部」改为 `/html?category=学分制带教`；`/html` 页新增 `?category=` 深链预选（分类字典里的空分类也显示；该分类目前 0 篇文档，显示空态）。③ 小灶教学与领导力课程内容互换：小灶改为待上线文案，领导力显示 9 门最新视频课；轨道卡片徽标按实际上线状态显示。④ 领导力 9 门视频课每行链到 ai-shifu 播放页 `/c/<bid>`（新窗口打开，与成长页同式；bid 集中在 `src/lib/landing-links.ts` 的 `LEADERSHIP_VIDEO_BIDS`，2026-12-01 以生产库 `ai-shifu.shifu_published_shifus` 逐条核对过标题）；底部新增「查看全部视频课」，链到 ai-shifu「课程总览」页 `/course-hub.html`。⑤ `Link` 增加 `search` 属性透传；i18n 键随内容迁移（`crash.video.*` → `leadership.video.*` 等），中英文同步。
